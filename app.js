@@ -70,6 +70,8 @@ const inDir = c => c.set !== 'f2l' || !dir || whiteDir(c) === dir;
 const scrolls = {};
 // Độ cuộn mà tại đó hàng lọc vừa chạm mép trên: đổi bộ lọc lúc đang ghim thì hàng lọc đứng yên, danh sách về đầu
 const pinAt = () => { const s = $('.stats'); return s.offsetTop + s.offsetHeight - $('.list').offsetTop; };
+/* Công thức đầu tiên, ghi nhỏ dưới mỗi trường hợp; mỗi cụm trong ngoặc giữ liền nhau khi xuống dòng */
+const algLine = c => `<small class="alg">${variant(c, sideOf(c), 0).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
 function listView(k) {
   const s = SETS[k], all = CASES[k], note = k === 'note';
   const okStat = c => note || filter < 0 || stat(c) === filter;
@@ -77,7 +79,7 @@ function listView(k) {
   const pick = c => okStat(c) && inDir(c);
   const body = s.groups.map(([g]) => {
     const cs = all.filter(c => c.group === g && pick(c));
-    return cs.length ? `<section><h2>${g}<span>${cs.length}</span></h2><div class="grid">${cs.map(c => `<button class="case" data-go="${slug(c)}">${note ? '' : `<span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span>`}${thumb(c)}<span class="t"><b>${c.set === 'note' ? show(c.id) : `${s.name} ${c.id}`}</b>${note ? '' : `<small>${k === 'f2l' ? `${waysOf(c).length} cách làm` : `${variant(c, 'R', 0).moves.length} bước`}</small>`}</span></button>`).join('')}</div></section>` : '';
+    return cs.length ? `<section><h2>${g}<span>${cs.length}</span></h2><div class="grid">${cs.map(c => `<button class="case" data-go="${slug(c)}">${note ? '' : `<span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span>`}${thumb(c)}<span class="t"><b>${c.set === 'note' ? show(c.id) : `${s.name} ${c.id}`}</b>${note ? '' : `${algLine(c)}`}</span></button>`).join('')}</div></section>` : '';
   }).join('');
   main.innerHTML = `<div class="view list"><div class="head"><div><h1>${s.name}</h1><p>${k === 'f2l' && side === 'L' ? s.goal.replace('trước-phải', 'trước-trái') : s.goal}</p></div>${k === 'f2l' ? sideSeg() : ''}</div>${note ? '' :
     `<div class="stats">${[-1, 0, 1, 2].map(i => `<button data-filter="${i}" aria-pressed="${filter === i}"><b>${n(i)}</b><span>${i < 0 ? 'Tất cả' : `<i class="dot s${i}"></i>${ST[i]}`}</span></button>`).join('')}</div>`}${k === 'f2l' ? `<div class="dirs" role="group" aria-label="Lọc theo hướng mặt trắng">${DIRS.map(([d, l]) => `<button data-dir="${d}" aria-pressed="${dir === d}">${d ? dirIcon(d) : ''}<b>${l.replace('Trắng hướng ', '<em>Trắng </em><u>hướng </u>')}</b><span>${all.filter(c => okStat(c) && (!d || whiteDir(c) === d)).length}</span></button>`).join('')}</div>` : ''}${body || '<p class="none">Chưa có trường hợp nào ở mục này.</p>'}</div>`;
