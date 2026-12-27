@@ -29,6 +29,16 @@ const saved = window.__saved || {}, native = window.__native || window.webkit?.m
 const store = { get: (k, d) => saved[k] ?? d, set(k, v) { saved[k] = v; native?.save?.postMessage({ key: k, json: JSON.stringify(v) }); } };
 let prog = store.get('progress', {}), speed = store.get('speed', 1), loop = store.get('loop', false), filter = -1, dir = '';
 let side = store.get('side', 'R'), chosen = store.get('ways', {}), pins = store.get('pins', {});   // ways: cách đang xem trong popup; pins: cách ghi ngoài thẻ
+/* Bản 27/12/2026 bỏ 10 cách trùng: đổi số thứ tự đã lưu một lần cho khớp danh sách mới. {trường hợp: {cách bị bỏ: cách giống nó}} */
+if (!store.get('waysV', 0)) {
+  const gone = { 7: { 1: 0 }, 8: { 1: 0 }, 11: { 1: 0 }, 15: { 16: 12 }, 20: { 1: 0 }, 22: { 1: 0 }, 33: { 1: 0, 3: 0 }, 37: { 1: 0 }, 39: { 1: 0 } };
+  for (const [key, o] of [['ways', chosen], ['pins', pins]]) {
+    let moved = false;
+    for (const id in gone) { const i = o['f2l-' + id]; if (i > 0) { const k = gone[id][i] ?? i; o['f2l-' + id] = k - Object.keys(gone[id]).filter(g => g < k).length; moved = true; } }
+    if (moved) store.set(key, o);
+  }
+  store.set('waysV', 1);
+}
 const slug = c => c.set === 'note' ? 'note-' + CASES.note.indexOf(c) : `${c.set}-${c.id}`;
 const stat = c => prog[slug(c)] || 0;
 const sideOf = c => c.set === 'f2l' ? side : 'R';
