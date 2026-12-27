@@ -133,6 +133,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .way{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 10px;transition:border-color var(--press)}
 .way:hover{border-color:var(--act)}.way.sel{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
 .way:not(.sel) .k{color:var(--mute)}.way:not(.sel):hover .k{color:var(--ink)}
+.wr{position:relative}.wr .way{padding-right:46px}
+.pin{position:absolute;right:5px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:9px;display:grid;place-items:center;color:var(--mute);transition:background var(--press),color var(--press)}
+.pin svg{width:19px;height:19px}.pin:hover{background:var(--soft);color:var(--ink)}.pin[aria-pressed=true]{color:var(--act)}.pin[aria-pressed=true] .f{fill:currentColor}
+.hint{color:var(--mute);font-size:13px;line-height:1.4;margin-bottom:8px}.hint svg{display:inline-block;width:15px;height:15px;vertical-align:-2.5px}
 .tok{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .g{display:flex;gap:1px;border-radius:9px}.g.p{background:var(--soft);padding:2px}.g:not(.p){display:contents}
 .k{display:block;min-width:30px;height:32px;line-height:32px;padding:0 4px;border-radius:7px;font-size:17px;font-weight:700;text-align:center;white-space:nowrap;transition:background var(--press),color var(--press)}
@@ -203,6 +207,7 @@ button.k.done{color:var(--mute)}button.k.on{background:var(--act);color:var(--on
  .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(330px,45dvh,410px) minmax(0,1fr);gap:12px;padding:0 16px max(14px,var(--sab))}
  .now{height:42px}.now b{font-size:23px;min-width:0}.now span{font-size:14px}.ctl{padding:8px 14px 12px;gap:8px}.ib{width:44px;height:44px}.opts{gap:0}.keys{gap:4px}.speed button{height:34px}
  .info{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 12px}.info>.lbl:first-child,.scr,.info .seg{grid-column:1/-1}.lr button{padding:0 14px}
+ .wr .way{padding-right:50px}.pin{width:44px;height:44px;margin-top:-22px;right:3px}
  .scr{margin:0;padding:1px;-webkit-overflow-scrolling:touch}.k{height:34px;line-height:34px}.seg button{height:44px}
  .timer{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.75fr) minmax(0,1fr);gap:12px;padding:10px 16px 12px}
  .tf{padding:14px}.scram{font-size:17px;min-height:4.5em}.tb{margin-top:6px}.tb button{height:40px;padding:0 12px}.big b{font-size:clamp(68px,22vw,92px)}.low{font-size:13px;gap:10px}.low svg{width:104px;height:78px}

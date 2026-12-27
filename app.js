@@ -8,6 +8,7 @@ const I = {
   prev1: ic('<path d="M18 6l-8 6 8 6z" fill="currentColor"/><path d="M6 6v12"/>'), next1: ic('<path d="M6 6l8 6-8 6z" fill="currentColor"/><path d="M18 6v12"/>'),
   restart: ic('<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 114 13.5"/>'), loop: ic('<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 013-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 01-3 3H4"/>'),
   x: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+  pin: ic('<path class="f" d="M8.5 3.5h7l-.8 6.2 3.3 3.3v2H6v-2l3.3-3.3z"/><path d="M12 15v6"/>'),
   copy: ic('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>')
 };
 /* Biểu tượng thanh tab trên iPhone */
@@ -27,11 +28,12 @@ const show = m => m.replace("'", '′');            // dấu phẩy trên đẹp
 const saved = window.__saved || {}, native = window.__native || window.webkit?.messageHandlers;
 const store = { get: (k, d) => saved[k] ?? d, set(k, v) { saved[k] = v; native?.save?.postMessage({ key: k, json: JSON.stringify(v) }); } };
 let prog = store.get('progress', {}), speed = store.get('speed', 1), loop = store.get('loop', false), filter = -1, dir = '';
-let side = store.get('side', 'R'), chosen = store.get('ways', {});
+let side = store.get('side', 'R'), chosen = store.get('ways', {}), pins = store.get('pins', {});   // ways: cách đang xem trong popup; pins: cách ghi ngoài thẻ
 const slug = c => c.set === 'note' ? 'note-' + CASES.note.indexOf(c) : `${c.set}-${c.id}`;
 const stat = c => prog[slug(c)] || 0;
 const sideOf = c => c.set === 'f2l' ? side : 'R';
 const wayOf = c => Math.min(chosen[slug(c)] || 0, waysOf(c).length - 1);
+const pinOf = c => Math.min(pins[slug(c)] || 0, waysOf(c).length - 1);
 const homeYaw = c => sideOf(c) === 'L' ? .52 : -.52;
 const thumb = c => {
   const v = variant(c, sideOf(c), 0);
@@ -70,8 +72,8 @@ const inDir = c => c.set !== 'f2l' || !dir || whiteDir(c) === dir;
 const scrolls = {};
 // Độ cuộn mà tại đó hàng lọc vừa chạm mép trên: đổi bộ lọc lúc đang ghim thì hàng lọc đứng yên, danh sách về đầu
 const pinAt = () => { const s = $('.stats'); return s.offsetTop + s.offsetHeight - $('.list').offsetTop; };
-/* Công thức đầu tiên, ghi nhỏ dưới mỗi trường hợp; mỗi cụm trong ngoặc giữ liền nhau khi xuống dòng */
-const algLine = c => `<small class="alg">${variant(c, sideOf(c), 0).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
+/* Công thức đang ghim (mặc định là công thức đầu tiên), ghi nhỏ dưới mỗi trường hợp; mỗi cụm trong ngoặc giữ liền nhau khi xuống dòng */
+const algLine = c => `<small class="alg">${variant(c, sideOf(c), pinOf(c)).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
 function listView(k) {
   const s = SETS[k], all = CASES[k], note = k === 'note';
   const okStat = c => note || filter < 0 || stat(c) === filter;
@@ -133,7 +135,7 @@ function bind() {
   $('#seek').max = P.n;
   $('.ticks').innerHTML = Array.from({ length: P.n + 1 }, (_, j) => `<i style="left:calc(9px + (100% - 18px)*${j / P.n})"></i>`).join('');
   scr.innerHTML = f2l
-    ? `<div class="ways">${waysOf(c).map((_, i) => i === w ? `<div class="way sel">${tokens(P.v, true)}</div>` : `<button class="way" data-way="${i}">${tokens(variant(c, side, i))}</button>`).join('')}</div>`
+    ? `<p class="hint">Bấm ${I.pin} để chọn công thức hiện ngoài danh sách.</p><div class="ways">${waysOf(c).map((_, i) => `<div class="wr">${i === w ? `<div class="way sel">${tokens(P.v, true)}</div>` : `<button class="way" data-way="${i}">${tokens(variant(c, side, i))}</button>`}<button class="pin" data-pin="${i}" aria-pressed="${i === pinOf(c)}" aria-label="Hiện cách ${i + 1} ngoài danh sách" title="${i === pinOf(c) ? 'Đang hiện ngoài danh sách' : 'Hiện ngoài danh sách'}">${I.pin}</button></div>`).join('')}</div>`
     : tokens(P.v, true) + `<div class="steps">${P.v.moves.map((m, j) => `<button data-step="${j}"><b>${show(m.s)}</b><span>${say(m)}</span></button>`).join('')}</div>`;
   scr.scrollTop = top; paint();
 }
@@ -236,6 +238,11 @@ document.addEventListener('click', e => {
     else listView(page);
   }
   else if (d.way) { chosen[slug(P.c)] = +d.way; store.set('ways', chosen); load(P.c, P.yaw); bind(); act.play(); }
+  else if (d.pin) {
+    const k = slug(P.c), i = +d.pin; pins[k] = i; store.set('pins', pins); stale = true;
+    if (wayOf(P.c) !== i) { chosen[k] = i; store.set('ways', chosen); load(P.c, P.yaw); }
+    bind(); $(`[data-pin="${i}"]`, pop).focus({ preventScroll: true });
+  }
   else if (d.speed) { speed = +d.speed; store.set('speed', speed); document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (d.step) { P.t = +d.step; P.stop = P.t + 1; P.playing = true; run(); }
   else if (d.stat) { prog[slug(P.c)] = +d.stat; store.set('progress', prog); stale = true; pop.querySelectorAll('[data-stat]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawNav(P.c.set); }
