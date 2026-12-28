@@ -42,16 +42,32 @@ if (!store.get('waysV', 0)) {
 const slug = c => c.set === 'note' ? 'note-' + CASES.note.indexOf(c) : `${c.set}-${c.id}`;
 const stat = c => prog[slug(c)] || 0;
 const sideOf = c => c.set === 'f2l' ? side : 'R';
-const wayOf = c => Math.min(chosen[slug(c)] || 0, waysOf(c).length - 1);
-const pinOf = c => Math.min(pins[slug(c)] || 0, waysOf(c).length - 1);
-const homeYaw = c => sideOf(c) === 'L' ? .52 : -.52;
+/* Cầm mặt nào phía trước: mặt đỏ, hoặc mặt bên của khe (xanh lá / xanh dương), khi đó khe sang bên kia.
+   Mỗi trường hợp chỉ ghim một công thức: faces nhớ ghim đó thuộc mặt nào, thẻ ngoài danh sách hiện theo mặt ấy.
+   view = trường hợp đang mở trong popup và mặt đang xem (chưa chắc là mặt đã ghim).
+   seen = khe nằm bên nào trên màn hình; số thứ tự cách làm của mặt bên lưu với khoá có đuôi -x. */
+const faces = store.get('faces', {});
+let view = null;
+const pinnedT = c => c.set === 'f2l' && !!faces[slug(c)];
+const isT = c => view?.c === c ? view.turned : pinnedT(c);
+const seen = c => (side === 'L') !== isT(c) ? 'L' : 'R';
+const waysAt = c => isT(c) ? WAYS_TURNED[c.id] : waysOf(c);
+const variantAt = (c, i) => isT(c) ? variantTurned(c, side, i) : variant(c, sideOf(c), i);
+const wayKey = c => slug(c) + (isT(c) ? '-x' : '');
+const wayOf = c => Math.min(chosen[wayKey(c)] || 0, waysAt(c).length - 1);
+const pinOf = c => Math.min(pins[wayKey(c)] || 0, waysAt(c).length - 1);
+const homeYaw = c => c.set === 'f2l' && seen(c) === 'L' ? .52 : -.52;
 const thumb = c => {
-  const v = variant(c, sideOf(c), 0);
+  const v = variantAt(c, 0);
   if (c.set === 'f2l') return sceneSVG(v.start, { yaw: homeYaw(c) });
   if (c.set === 'note') { const m = v.moves[0]; return sceneSVG(v.start, { move: m, t: m.two ? .22 : .38 }); }
   return topSVG(v.start, c.set === 'pll' ? pllArrows(v.full, PLL_MOVED[c.id] || [2, 2]) : []);
 };
 const sideSeg = () => `<div class="lr" role="group" aria-label="Khe trái hay phải"><button data-side="L" aria-pressed="${side === 'L'}">Trái</button><button data-side="R" aria-pressed="${side === 'R'}">Phải</button></div>`;
+const viewSeg = (c, turned = isT(c)) => `<div class="segs"><div class="lr face" role="group" aria-label="Cầm mặt nào phía trước"><button data-turned="0" aria-pressed="${!turned}"><i style="--c:#e22127"></i><span><em>Mặt </em>đỏ</span></button><button data-turned="1" aria-pressed="${turned}"><i style="--c:${side === 'L' ? '#005cd6' : '#00a651'}"></i><span><em>Mặt </em>xanh<em> ${side === 'L' ? 'dương' : 'lá'}</em></span></button></div><div class="lr" role="group" aria-label="Khe trái hay phải">${[['L', 'Trái'], ['R', 'Phải']].map(([s, l]) => `<button data-side="${(s === 'L') !== turned ? 'L' : 'R'}" aria-pressed="${seen(c) === s}">${l}</button>`).join('')}</div></div>`;
+/* Tên nhóm viết theo mặt đỏ phía trước; đổi góc cầm thì trước và bên hoán đổi */
+const groupOf = c => isT(c) ? c.group.replace(/hướng (trước|bên)/, (_, d) => 'hướng ' + (d === 'trước' ? 'bên' : 'trước')) : c.group;
+const dirOf = c => { const d = whiteDir(c); return isT(c) ? { front: 'side', side: 'front' }[d] || d : d; };
 
 /* ----- mô tả một bước bằng lời ----- */
 const WHO = { R: 'Mặt phải', L: 'Mặt trái', U: 'Tầng trên', D: 'Tầng dưới', F: 'Mặt trước', B: 'Mặt sau', M: 'Lớp giữa dọc', E: 'Lớp giữa ngang', S: 'Lớp sau mặt trước', r: 'Hai lớp bên phải', l: 'Hai lớp bên trái', u: 'Hai tầng trên', d: 'Hai tầng dưới', f: 'Hai lớp trước', b: 'Hai lớp sau', x: 'Cả khối', y: 'Cả khối', z: 'Cả khối' };
@@ -78,23 +94,23 @@ function drawNav(cur) {
 const DIRS = [['', 'Mọi hướng'], ['up', 'Trắng hướng lên'], ['front', 'Trắng hướng trước'], ['side', 'Trắng hướng bên']];
 /* Khối nhỏ ba mặt, tô trắng đúng mặt đang nói tới; khe trái thì soi gương */
 const dirIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"${side === 'L' ? ' style="transform:scaleX(-1)"' : ''}>${[['up', '12 2 21 7 12 12 3 7'], ['front', '3 7 12 12 12 22 3 17'], ['side', '21 7 12 12 12 22 21 17']].map(([k, p]) => `<polygon points="${p}" class="${k === d ? 'w' : ''}"/>`).join('')}</svg>`;
-const inDir = c => c.set !== 'f2l' || !dir || whiteDir(c) === dir;
+const inDir = c => c.set !== 'f2l' || !dir || dirOf(c) === dir;
 const scrolls = {};
 // Độ cuộn mà tại đó hàng lọc vừa chạm mép trên: đổi bộ lọc lúc đang ghim thì hàng lọc đứng yên, danh sách về đầu
 const pinAt = () => { const s = $('.stats'); return s.offsetTop + s.offsetHeight - $('.list').offsetTop; };
 /* Công thức đang ghim (mặc định là công thức đầu tiên), ghi nhỏ dưới mỗi trường hợp; mỗi cụm trong ngoặc giữ liền nhau khi xuống dòng */
-const algLine = c => `<small class="alg">${variant(c, sideOf(c), pinOf(c)).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
+const algLine = c => `<small class="alg">${variantAt(c, pinOf(c)).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
 function listView(k) {
   const s = SETS[k], all = CASES[k], note = k === 'note';
   const okStat = c => note || filter < 0 || stat(c) === filter;
   const n = i => all.filter(c => inDir(c) && (i < 0 || stat(c) === i)).length;
   const pick = c => okStat(c) && inDir(c);
   const body = s.groups.map(([g]) => {
-    const cs = all.filter(c => c.group === g && pick(c));
+    const cs = all.filter(c => groupOf(c) === g && pick(c));
     return cs.length ? `<section><h2>${g}<span>${cs.length}</span></h2><div class="grid">${cs.map(c => `<button class="case" data-go="${slug(c)}">${note ? '' : `<span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span>`}${thumb(c)}<span class="t"><b>${c.set === 'note' ? show(c.id) : `${s.name} ${c.id}`}</b>${note ? '' : `${algLine(c)}`}</span></button>`).join('')}</div></section>` : '';
   }).join('');
   main.innerHTML = `<div class="view list"><div class="head"><div><h1>${s.name}</h1><p>${k === 'f2l' && side === 'L' ? s.goal.replace('trước-phải', 'trước-trái') : s.goal}</p></div>${k === 'f2l' ? sideSeg() : ''}</div>${note ? '' :
-    `<div class="stats">${[-1, 0, 1, 2].map(i => `<button data-filter="${i}" aria-pressed="${filter === i}"><b>${n(i)}</b><span>${i < 0 ? 'Tất cả' : `<i class="dot s${i}"></i>${ST[i]}`}</span></button>`).join('')}</div>`}${k === 'f2l' ? `<div class="dirs" role="group" aria-label="Lọc theo hướng mặt trắng">${DIRS.map(([d, l]) => `<button data-dir="${d}" aria-pressed="${dir === d}">${d ? dirIcon(d) : ''}<b>${l.replace('Trắng hướng ', '<em>Trắng </em><u>hướng </u>')}</b><span>${all.filter(c => okStat(c) && (!d || whiteDir(c) === d)).length}</span></button>`).join('')}</div>` : ''}${body || '<p class="none">Chưa có trường hợp nào ở mục này.</p>'}</div>`;
+    `<div class="stats">${[-1, 0, 1, 2].map(i => `<button data-filter="${i}" aria-pressed="${filter === i}"><b>${n(i)}</b><span>${i < 0 ? 'Tất cả' : `<i class="dot s${i}"></i>${ST[i]}`}</span></button>`).join('')}</div>`}${k === 'f2l' ? `<div class="dirs" role="group" aria-label="Lọc theo hướng mặt trắng">${DIRS.map(([d, l]) => `<button data-dir="${d}" aria-pressed="${dir === d}">${d ? dirIcon(d) : ''}<b>${l.replace('Trắng hướng ', '<em>Trắng </em><u>hướng </u>')}</b><span>${all.filter(c => okStat(c) && (!d || dirOf(c) === d)).length}</span></button>`).join('')}</div>` : ''}${body || '<p class="none">Chưa có trường hợp nào ở mục này.</p>'}</div>`;
   const v = $('.list'); v.scrollTop = scrolls[k] || 0;
   v.addEventListener('scroll', () => scrolls[k] = v.scrollTop);
 }
@@ -108,14 +124,14 @@ const tokens = (v, live) => { let k = 0; const el = live ? 'button' : 'span';
   return `<div class="tok">${v.groups.map(g => `<div class="g${g.paren ? ' p' : ''}">${g.moves.map(m => `<${el} class="k"${live ? ` data-step="${k++}" title="Xem bước này"` : ''}>${show(m)}</${el}>`).join('')}</div>`).join('')}</div>`; };
 /* Nạp công thức đang chọn vào trình phát */
 function load(c, yaw) {
-  const v = variant(c, sideOf(c), wayOf(c)), states = [v.start];
+  const v = variantAt(c, wayOf(c)), states = [v.start];
   for (const m of v.moves) states.push(turn(states.at(-1), m));
   P = { c, v, states, n: v.moves.length, t: 0, stop: null, playing: false, yaw: yaw ?? homeYaw(c), pitch: P?.c === c ? P.pitch : PITCH, last: 0, home: false, ui: '' };
 }
 function popupView(c) {
-  load(c);
+  view = { c, turned: pinnedT(c) }; load(c);
   const s = SETS[c.set], near = CASES[c.set].filter(inDir), all = near.includes(c) ? near : CASES[c.set], i = all.indexOf(c), note = c.set === 'note', f2l = c.set === 'f2l';
-  pop.innerHTML = `<div class="bar"><div><h1>${note ? show(c.id) : `${s.name} ${c.id}`}</h1><p>${c.group}</p></div>
+  pop.innerHTML = `<div class="bar"><div><h1>${note ? show(c.id) : `${s.name} ${c.id}`}</h1><p>${groupOf(c)}</p></div>
    <button class="btn sq" data-go="${slug(all[(i - 1 + all.length) % all.length])}" aria-label="Trường hợp trước">${I.back}</button><button class="btn sq" data-go="${slug(all[(i + 1) % all.length])}" aria-label="Trường hợp sau">${I.next}</button><button class="btn sq" data-act="close" aria-label="Đóng">${I.x}</button></div>
   <div class="cols">
    <div class="stage"><div class="cv"><canvas aria-label="Khối Rubik 3D, kéo để xoay góc nhìn"></canvas><button class="reset" data-act="view" hidden>Về góc nhìn gốc</button></div>
@@ -125,7 +141,7 @@ function popupView(c) {
       <div class="keys"><button class="ib" data-act="prev" aria-label="Lùi một bước" title="Lùi một bước (←)">${I.prev1}</button><button class="play" data-act="play"></button><button class="ib" data-act="next" aria-label="Tiến một bước" title="Tiến một bước (→)">${I.next1}</button></div>
       <div class="opts"><button class="ib" data-act="restart" aria-label="Xem lại từ đầu" title="Xem lại từ đầu">${I.restart}</button><button class="ib" data-act="loop" aria-pressed="${loop}" aria-label="Lặp lại" title="Lặp lại">${I.loop}</button></div></div>
      <div class="rate"><span>Tốc độ</span><div class="speed" role="group" aria-label="Tốc độ">${SPEEDS.map(s => `<button data-speed="${s}" aria-pressed="${s === speed}">${String(s).replace('.', ',')}×</button>`).join('')}</div></div></div></div>
-   <div class="info">${f2l ? sideSeg() : ''}<div class="lbl"><h2>${f2l ? `${waysOf(c).length} cách làm` : 'Công thức'}</h2><button class="btn sm" data-act="copy">${I.copy}<span>Chép</span></button></div>
+   <div class="info">${f2l ? viewSeg(c) : ''}<div class="lbl"><h2>${f2l ? `${waysAt(c).length} cách làm` : 'Công thức'}</h2><button class="btn sm" data-act="copy">${I.copy}<span>Chép</span></button></div>
     <div class="scr"></div>
     ${note ? '' : `<div class="seg" role="group" aria-label="Tiến độ của bạn">${ST.map((s, j) => `<button data-stat="${j}" aria-pressed="${stat(c) === j}"><i class="dot s${j}"></i>${s}</button>`).join('')}</div>`}</div>
   </div>`;
@@ -140,12 +156,12 @@ function popupView(c) {
 }
 /* Vẽ lại phần phụ thuộc công thức: danh sách cách làm, vạch bước, khung hình */
 function bind() {
-  const c = P.c, f2l = c.set === 'f2l', w = wayOf(c), scr = $('.scr', pop), top = scr.scrollTop;
+  const pinned = isT(P.c) === pinnedT(P.c) ? pinOf(P.c) : -1, c = P.c, f2l = c.set === 'f2l', w = wayOf(c), scr = $('.scr', pop), top = scr.scrollTop;
   P.cv = $('canvas', pop); P.ctx = P.cv.getContext('2d'); P.ui = '';
   $('#seek').max = P.n;
   $('.ticks').innerHTML = Array.from({ length: P.n + 1 }, (_, j) => `<i style="left:calc(9px + (100% - 18px)*${j / P.n})"></i>`).join('');
   scr.innerHTML = f2l
-    ? `<p class="hint">Bấm ${I.pin} để chọn công thức hiện ngoài danh sách.</p><div class="ways">${waysOf(c).map((_, i) => `<div class="wr">${i === w ? `<div class="way sel">${tokens(P.v, true)}</div>` : `<button class="way" data-way="${i}">${tokens(variant(c, side, i))}</button>`}<button class="pin" data-pin="${i}" aria-pressed="${i === pinOf(c)}" aria-label="Hiện cách ${i + 1} ngoài danh sách" title="${i === pinOf(c) ? 'Đang hiện ngoài danh sách' : 'Hiện ngoài danh sách'}">${I.pin}</button></div>`).join('')}</div>`
+    ? `<p class="hint">${pinned < 0 ? `Đang ghim ở mặt ${isT(c) ? 'đỏ' : side === 'L' ? 'xanh dương' : 'xanh lá'}. Bấm ${I.pin} để đổi.` : `Bấm ${I.pin} để chọn công thức hiện ngoài danh sách.`}</p><div class="ways">${waysAt(c).map((_, i) => `<div class="wr">${i === w ? `<div class="way sel">${tokens(P.v, true)}</div>` : `<button class="way" data-way="${i}">${tokens(variantAt(c, i))}</button>`}<button class="pin" data-pin="${i}" aria-pressed="${i === pinned}" aria-label="Hiện cách ${i + 1} ngoài danh sách" title="${i === pinned ? 'Đang hiện ngoài danh sách' : 'Hiện ngoài danh sách'}">${I.pin}</button></div>`).join('')}</div>`
     : tokens(P.v, true) + `<div class="steps">${P.v.moves.map((m, j) => `<button data-step="${j}"><b>${show(m.s)}</b><span>${say(m)}</span></button>`).join('')}</div>`;
   scr.scrollTop = top; paint();
 }
@@ -212,6 +228,7 @@ let page = '', stale = false;
 function route() {
   const h = location.hash.slice(1) || 'f2l', [k, id] = h.split('-');
   const set = k === 'timer' || SETS[k] ? k : 'f2l', c = id != null && CASES[set]?.find(c => slug(c) === h);
+  view = null;
   if (page !== set || (stale && !c)) {
     if (page !== set) { filter = -1; dir = ''; Timer.leave(); }
     page = set; stale = false; set === 'timer' ? Timer.view(main) : listView(set); drawNav(set);
@@ -236,6 +253,13 @@ for (const n of ['pointerup', 'pointercancel']) pop.addEventListener(n, e => {
 let downOn = null;
 pop.addEventListener('pointerdown', e => downOn = e.target);
 pop.addEventListener('click', e => { if (e.target === pop && downOn === pop) act.close(); });
+/* Đổi khe hoặc đổi mặt phía trước: vẽ lại đúng chỗ đang xem */
+function reseat() {
+  if (!P) return listView(page);
+  stale = true; load(P.c); $('.reset').hidden = true;
+  $('.segs', pop).outerHTML = viewSeg(P.c); $('.bar p', pop).textContent = groupOf(P.c); $('.lbl h2', pop).textContent = `${waysAt(P.c).length} cách làm`;
+  $('.scr', pop).scrollTop = 0; bind();
+}
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) location.hash = d.go;
@@ -244,12 +268,12 @@ document.addEventListener('click', e => {
   else if (d.act && P) act[d.act](b);
   else if (d.side) {
     side = d.side; store.set('side', side);
-    if (P) { stale = true; load(P.c); $('.reset').hidden = true; bind(); pop.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-    else listView(page);
+    reseat();
   }
-  else if (d.way) { chosen[slug(P.c)] = +d.way; store.set('ways', chosen); load(P.c, P.yaw); bind(); act.play(); }
+  else if (d.turned) { view.turned = d.turned === '1'; reseat(); }
+  else if (d.way) { chosen[wayKey(P.c)] = +d.way; store.set('ways', chosen); load(P.c, P.yaw); bind(); act.play(); }
   else if (d.pin) {
-    const k = slug(P.c), i = +d.pin; pins[k] = i; store.set('pins', pins); stale = true;
+    const k = wayKey(P.c), i = +d.pin; pins[k] = i; store.set('pins', pins); faces[slug(P.c)] = isT(P.c); store.set('faces', faces); stale = true;
     if (wayOf(P.c) !== i) { chosen[k] = i; store.set('ways', chosen); load(P.c, P.yaw); }
     bind(); $(`[data-pin="${i}"]`, pop).focus({ preventScroll: true });
   }

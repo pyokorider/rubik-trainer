@@ -1,5 +1,5 @@
 /* Giữ sẵn toàn bộ app trên máy để mở được khi không có mạng. build-web.sh điền phiên bản và danh sách file. */
-const CACHE = 'rubik-trainer-cb30cac9d6d5', FILES = ["./","app.js","cases.js","cube.js","f2l-ways.js","fonts/BeVietnamPro-Bold.ttf","fonts/BeVietnamPro-ExtraBold.ttf","fonts/BeVietnamPro-Medium.ttf","fonts/BeVietnamPro-Regular.ttf","fonts/BeVietnamPro-SemiBold.ttf","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest","timer.js","webapp.js"];
+const CACHE = 'rubik-trainer-709386c7b7ab', FILES = ["./","app.js","cases.js","cube.js","f2l-turned.js","f2l-ways.js","fonts/BeVietnamPro-Bold.ttf","fonts/BeVietnamPro-ExtraBold.ttf","fonts/BeVietnamPro-Medium.ttf","fonts/BeVietnamPro-Regular.ttf","fonts/BeVietnamPro-SemiBold.ttf","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest","timer.js","webapp.js"];
 addEventListener('install', e => e.waitUntil(caches.open(CACHE)
   .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys()

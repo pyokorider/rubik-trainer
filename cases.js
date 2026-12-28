@@ -98,6 +98,16 @@ function whiteDir(c) {
   return s.n[1] ? (s.n[1] > 0 ? 'up' : 'down') : s.n[2] ? 'front' : 'side';
 }
 const variants = new Map();
+/* Cùng trường hợp, cầm mặt bên của khe ra phía trước (khe phải: xanh lá, khe trái: xanh dương). Màu giữ nguyên, chỉ đổi góc cầm. */
+function variantTurned(c, side, i) {
+  const k = [c.id, side, i, 'x'].join();
+  if (!variants.has(k)) {
+    const raw = WAYS_TURNED[c.id][i], groups = parseAlg(side === 'L' ? mirrorAlg(raw) : raw);
+    const full = turn(variant(c, side, 0).full, parseMove(side === 'L' ? "y'" : 'y'));
+    variants.set(k, { ...c, groups, moves: groups.flatMap(g => g.moves).map(parseMove), full, start: mask(full, 'f2l') });
+  }
+  return variants.get(k);
+}
 function variant(c, side, i) {
   const k = [c.set, c.id, side, i].join();
   if (!variants.has(k)) {

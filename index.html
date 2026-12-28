@@ -128,6 +128,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .lr{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:3px}
 .lr button{height:34px;padding:0 20px;border-radius:8px;font-size:14px;font-weight:600;text-align:center;color:var(--mute);transition:background var(--press),color var(--press)}
 .lr button:hover{color:var(--ink)}.lr button[aria-pressed=true]{background:var(--act);color:var(--onact)}
+.segs{display:grid;grid-template-columns:auto auto;gap:8px}.info .segs{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.info .lr button{padding:0 4px}.info .face{grid-template-columns:minmax(0,3fr) minmax(0,5fr)}
+.face button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;white-space:nowrap}.face em{font-style:normal}
+.face i{width:13px;height:13px;border-radius:4px;background:var(--c);flex:none;box-shadow:0 0 0 1.5px #ffffffd9}
+.info .face em:first-child{display:none}.info .face span::first-letter{text-transform:uppercase}.info .face span{display:inline-block}
 .scr{overflow-x:hidden;overflow-y:scroll;flex:1;min-height:0;margin-right:-10px;padding:1px 5px 1px 1px}
 .ways{display:grid;gap:8px}
 .way{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:8px 10px;transition:border-color var(--press)}
@@ -204,9 +208,9 @@ button.k.done{color:var(--mute)}button.k.on{background:var(--act);color:var(--on
  #pop{width:100vw;height:calc(100dvh - var(--sat) - 8px);margin:auto 0 0;border-radius:20px 20px 0 0;animation:sheet .42s cubic-bezier(.22,.61,.36,1)}
  #pop.out{opacity:1;transform:translateY(100%);transition:transform .3s ease-in-out}
  .bar{position:relative;padding:18px 16px 10px;touch-action:none}.bar::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:5px;background:color-mix(in srgb,var(--ink) 24%,transparent)}.bar{grid-template-columns:minmax(0,1fr) auto auto auto;row-gap:2px}.bar>div{display:contents}.bar h1{grid-area:1/1}.bar p{grid-area:2/1/3/-1;font-size:14px}.bar .btn{grid-row:1}
- .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(330px,45dvh,410px) minmax(0,1fr);gap:12px;padding:0 16px max(14px,var(--sab))}
+ .cols{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(320px,40dvh,400px) minmax(0,1fr);gap:12px;padding:0 16px max(14px,var(--sab))}
  .now{height:42px}.now b{font-size:23px;min-width:0}.now span{font-size:14px}.ctl{padding:8px 14px 12px;gap:8px}.ib{width:44px;height:44px}.opts{gap:0}.keys{gap:4px}.speed button{height:34px}
- .info{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 12px}.info>.lbl:first-child,.scr,.info .seg{grid-column:1/-1}.lr button{padding:0 14px}
+ .info{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px 12px}.info>.segs,.info>.lbl,.scr,.info .seg{grid-column:1/-1}.info:has(.segs){grid-template-rows:auto auto minmax(0,1fr) auto}
  .wr .way{padding-right:50px}.pin{width:44px;height:44px;margin-top:-22px;right:3px}
  .scr{margin:0;padding:1px;-webkit-overflow-scrolling:touch}.k{height:34px;line-height:34px}.seg button{height:44px}
  .timer{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.75fr) minmax(0,1fr);gap:12px;padding:10px 16px 12px}
@@ -230,5 +234,5 @@ button.k.done{color:var(--mute)}button.k.on{background:var(--act);color:var(--on
 <main id="main"></main>
 <dialog id="pop" tabindex="-1" aria-label="Trường hợp"></dialog>
 <dialog id="solve" tabindex="-1" aria-label="Lượt giải"></dialog>
-<script src="webapp.js"></script><script src="cube.js"></script><script src="cases.js"></script><script src="f2l-ways.js"></script><script src="timer.js"></script><script src="app.js"></script>
+<script src="webapp.js"></script><script src="cube.js"></script><script src="cases.js"></script><script src="f2l-ways.js"></script><script src="f2l-turned.js"></script><script src="timer.js"></script><script src="app.js"></script>
 </body></html>
