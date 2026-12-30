@@ -59,6 +59,12 @@ nav [aria-current=true] i::before{background:#1546c8}
 #upd li{display:grid;grid-template-columns:6px minmax(0,1fr);gap:10px}#upd li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--act);margin-top:7px}
 #upd .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#upd .btn{justify-content:center;height:44px;width:100%}#upd header .btn{width:40px;height:40px}
 #upd .btn.main{background:var(--act);border-color:var(--act);color:var(--onact)}
+#upd .btn:disabled{opacity:.5;cursor:default}#upd .btn.sm{height:36px}#upd .tok{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}#upd .tok,#upd .tok h3,#upd .tok p{margin:0}#upd .tok h3{font-size:14px;font-weight:700}
+#upd .tf{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 6px 0 12px}#upd .tf:focus-within{border-color:var(--act)}#upd .tf input{flex:1;min-width:0;height:36px;border:0;outline:0;background:none;color:var(--ink);font:13px ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
+#upd .tf button,#upd .tl button{border:0;background:none;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;padding:6px}#upd .tl{display:flex;gap:16px}#upd .tl button{padding:0;color:var(--act)}
+#upd .trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}#upd .trow .btn{width:auto}
+#upd .tst{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600;color:var(--mute)}#upd .tst i{width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}#upd .tst.ok{color:var(--grn)}#upd .tst.bad{color:light-dark(#c92f22,#ff8175)}
+#upd .th{display:grid;grid-template-rows:0fr;margin-top:-10px;transition:grid-template-rows var(--fade)}#upd .th.on{grid-template-rows:1fr}#upd .th ol{min-height:0;overflow:hidden;margin:0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--mute)}#upd .th li{display:list-item;padding:0}#upd .th li::before{content:none}#upd .th li::marker{color:var(--mute)}#upd .th li:first-child{margin-top:10px}#upd .th b{color:var(--ink)}
 .prog{height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.prog i{display:block;height:100%;width:var(--w,0%);border-radius:6px;background:var(--act);transition:width var(--slide)}
 .prog.wait i{width:34%;animation:wait 1.5s ease-in-out infinite alternate}@keyframes wait{from{transform:translateX(0)}to{transform:translateX(194%)}}
 

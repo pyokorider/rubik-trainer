@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.2",
+    "date": "31/12/2026",
+    "items": [
+      "Trên Mac: app tải bản mới từ kho riêng tư, dán GitHub token chỉ đọc một lần cho mỗi máy.",
+      "Trên iPhone: không có gì thay đổi."
+    ]
+  },
+  {
     "version": "1.1",
     "date": "31/12/2026",
     "items": [

@@ -18,7 +18,7 @@
   } catch { }
   window.__saved = saved;
   /* Cập nhật: so phiên bản với version.json trên trang, tải bản mới vào máy rồi mở lại trang */
-  const BAN = window.__version = '1.1', VUA = 'rubik-vua-cap-nhat', cho = ms => new Promise(r => setTimeout(r, ms)), bao = s => window.__update?.(s);
+  const BAN = window.__version = '1.2', VUA = 'rubik-vua-cap-nhat', cho = ms => new Promise(r => setTimeout(r, ms)), bao = s => window.__update?.(s);
   const moiHon = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
   let moi = '';
   const hoi = (sw, m) => Promise.race([new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = e => r(e.data); sw.postMessage(m, [c.port2]); }), cho(5000).then(() => '')]);
