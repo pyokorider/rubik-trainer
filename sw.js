@@ -1,6 +1,6 @@
 /* Giữ sẵn toàn bộ app trên máy để mở được khi không có mạng. build-web.sh điền phiên bản và danh sách file.
    Bản mới được tải sẵn vào kho riêng nhưng trang vẫn dùng kho đang chọn; chỉ đổi khi người dùng bấm "Cập nhật ngay". */
-const CACHE = 'rubik-trainer-42c7cd864ef3', BAN = '1.2', FILES = ["./","app.js","cases.js","cube.js","f2l-turned.js","f2l-ways.js","fonts/BeVietnamPro-Bold.ttf","fonts/BeVietnamPro-ExtraBold.ttf","fonts/BeVietnamPro-Medium.ttf","fonts/BeVietnamPro-Regular.ttf","fonts/BeVietnamPro-SemiBold.ttf","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest","timer.js","update.js","webapp.js"], CHON = 'rubik-chon';
+const CACHE = 'rubik-trainer-87fd03940e73', BAN = '1.3', FILES = ["./","app.js","cases.js","cube.js","f2l-turned.js","f2l-ways.js","fonts/BeVietnamPro-Bold.ttf","fonts/BeVietnamPro-ExtraBold.ttf","fonts/BeVietnamPro-Medium.ttf","fonts/BeVietnamPro-Regular.ttf","fonts/BeVietnamPro-SemiBold.ttf","icon-180.png","icon-192.png","icon-512.png","manifest.webmanifest","timer.js","update.js","webapp.js"], CHON = 'rubik-chon';
 const dangDung = async () => { const r = await (await caches.open(CHON)).match('chon'), k = r && await r.text(); return k && await caches.has(k) ? k : CACHE; };
 const doiSang = async () => {
   await (await caches.open(CHON)).put('chon', new Response(CACHE));

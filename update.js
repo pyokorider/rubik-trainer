@@ -35,7 +35,7 @@ const Update = (() => {
         <div class="two"><button class="btn sm" data-tok="paste"${off}>Dán</button><button class="btn sm main" data-tok="save"${off || (val ? '' : ' disabled')}>Lưu</button></div>
         ${ok ? '' : st}<p>Bản cài nằm trong kho riêng tư nên cần token chỉ đọc.</p>
         <div class="tl"><button data-tok="page">Tạo token →</button><button data-tok="help">${help ? 'Ẩn hướng dẫn' : 'Xem hướng dẫn'}</button></div>
-        <div class="th${help ? ' on' : ''}"><ol><li>Bấm <b>Tạo token</b>, GitHub mở trong trình duyệt.</li><li>Repository access: chọn <b>Only select repositories</b> và các kho bản cài.</li><li>Permissions: thêm <b>Contents</b>, để <b>Read-only</b>.</li><li>Bấm <b>Generate token</b>, chép rồi dán vào ô trên.</li></ol></div>`) + '</section>';
+        <div class="th${help ? ' on' : ''}"><ol><li>Bấm <b>Tạo token</b>, GitHub mở trong trình duyệt.</li><li>Repository access: chọn <b>Only select repositories</b> và kho của từng app.</li><li>Permissions: thêm <b>Contents</b>, để <b>Read-only</b>.</li><li>Bấm <b>Generate token</b>, chép rồi dán vào ô trên.</li></ol></div>`) + '</section>';
   }
   function tokEvents() {
     const i = $('#tIn'); if (!i) return;
