@@ -63,7 +63,6 @@ const thumb = c => {
   if (c.set === 'note') { const m = v.moves[0]; return sceneSVG(v.start, { move: m, t: m.two ? .22 : .38 }); }
   return topSVG(v.start, c.set === 'pll' ? pllArrows(v.full, PLL_MOVED[c.id] || [2, 2]) : []);
 };
-const sideSeg = () => `<div class="lr" role="group" aria-label="Khe trái hay phải"><button data-side="L" aria-pressed="${side === 'L'}">Trái</button><button data-side="R" aria-pressed="${side === 'R'}">Phải</button></div>`;
 const viewSeg = (c, turned = isT(c)) => `<div class="segs"><div class="lr face" role="group" aria-label="Cầm mặt nào phía trước"><button data-turned="0" aria-pressed="${!turned}"><i style="--c:#e22127"></i><span><em>Mặt </em>đỏ</span></button><button data-turned="1" aria-pressed="${turned}"><i style="--c:${side === 'L' ? '#005cd6' : '#00a651'}"></i><span><em>Mặt </em>xanh<em> ${side === 'L' ? 'dương' : 'lá'}</em></span></button></div><div class="lr" role="group" aria-label="Khe trái hay phải">${[['L', 'Trái'], ['R', 'Phải']].map(([s, l]) => `<button data-side="${(s === 'L') !== turned ? 'L' : 'R'}" aria-pressed="${seen(c) === s}">${l}</button>`).join('')}</div></div>`;
 /* Tên nhóm viết theo mặt đỏ phía trước; đổi góc cầm thì trước và bên hoán đổi */
 const groupOf = c => isT(c) ? c.group.replace(/hướng (trước|bên)/, (_, d) => 'hướng ' + (d === 'trước' ? 'bên' : 'trước')) : c.group;
@@ -92,14 +91,21 @@ function drawNav(cur) {
 
 /* ----- trang danh sách ----- */
 const DIRS = [['', 'Mọi hướng'], ['up', 'Trắng hướng lên'], ['front', 'Trắng hướng trước'], ['side', 'Trắng hướng bên']];
-/* Khối nhỏ ba mặt, tô trắng đúng mặt đang nói tới; khe trái thì soi gương */
-const dirIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"${side === 'L' ? ' style="transform:scaleX(-1)"' : ''}>${[['up', '12 2 21 7 12 12 3 7'], ['front', '3 7 12 12 12 22 3 17'], ['side', '21 7 12 12 12 22 21 17']].map(([k, p]) => `<polygon points="${p}" class="${k === d ? 'w' : ''}"/>`).join('')}</svg>`;
+/* Khối nhỏ ba mặt, tô trắng đúng mặt đang nói tới */
+const dirIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${[['up', '12 2 21 7 12 12 3 7'], ['front', '3 7 12 12 12 22 3 17'], ['side', '21 7 12 12 12 22 21 17']].map(([k, p]) => `<polygon points="${p}" class="${k === d ? 'w' : ''}"/>`).join('')}</svg>`;
 const inDir = c => c.set !== 'f2l' || !dir || dirOf(c) === dir;
 const scrolls = {};
 // Độ cuộn mà tại đó hàng lọc vừa chạm mép trên: đổi bộ lọc lúc đang ghim thì hàng lọc đứng yên, danh sách về đầu
 const pinAt = () => { const s = $('.stats'); return s.offsetTop + s.offsetHeight - $('.list').offsetTop; };
 /* Công thức đang ghim (mặc định là công thức đầu tiên), ghi nhỏ dưới mỗi trường hợp; mỗi cụm trong ngoặc giữ liền nhau khi xuống dòng */
 const algLine = c => `<small class="alg">${variantAt(c, pinOf(c)).groups.map(g => { const t = g.moves.map(show).join(' '); return g.paren ? `<span>(${t})</span>` : t; }).join(' ')}</small>`;
+/* Khung F2L: hai nửa Trái và Phải, nửa trái luôn là hình có khe nằm bên trái. Bấm nửa nào thì popup mở đúng bên đó */
+function duo(c) {
+  const keep = side, half = {};
+  for (side of ['L', 'R']) { const at = seen(c); half[at] = `<button class="half" data-go="${slug(c)}" data-at="${side}" aria-label="F2L ${c.id}, ${at === 'L' ? 'trái' : 'phải'}"><i>${at === 'L' ? 'Trái' : 'Phải'}</i>${thumb(c)}${algLine(c)}</button>`; }
+  side = keep;
+  return `<div class="case duo"><span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span><b>F2L ${c.id}</b>${half.L}${half.R}</div>`;
+}
 function listView(k) {
   const s = SETS[k], all = CASES[k], note = k === 'note';
   const okStat = c => note || filter < 0 || stat(c) === filter;
@@ -107,9 +113,9 @@ function listView(k) {
   const pick = c => okStat(c) && inDir(c);
   const body = s.groups.map(([g]) => {
     const cs = all.filter(c => groupOf(c) === g && pick(c));
-    return cs.length ? `<section><h2>${g}<span>${cs.length}</span></h2><div class="grid">${cs.map(c => `<button class="case" data-go="${slug(c)}">${note ? '' : `<span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span>`}${thumb(c)}<span class="t"><b>${c.set === 'note' ? show(c.id) : `${s.name} ${c.id}`}</b>${note ? '' : `${algLine(c)}`}</span></button>`).join('')}</div></section>` : '';
+    return cs.length ? `<section><h2>${g}<span>${cs.length}</span></h2><div class="grid${k === 'f2l' ? ' two' : ''}">${cs.map(c => k === 'f2l' ? duo(c) : `<button class="case" data-go="${slug(c)}">${note ? '' : `<span class="dot s${stat(c)}" title="${ST[stat(c)]}"></span>`}${thumb(c)}<span class="t"><b>${c.set === 'note' ? show(c.id) : `${s.name} ${c.id}`}</b>${note ? '' : `${algLine(c)}`}</span></button>`).join('')}</div></section>` : '';
   }).join('');
-  main.innerHTML = `<div class="view list"><div class="head"><div><h1>${s.name}</h1><p>${k === 'f2l' && side === 'L' ? s.goal.replace('trước-phải', 'trước-trái') : s.goal}</p></div>${k === 'f2l' ? sideSeg() : ''}</div>${note ? '' :
+  main.innerHTML = `<div class="view list"><div class="head"><div><h1>${s.name}</h1><p>${k === 'f2l' ? s.goal.replace('trước-phải', 'trước-trái hoặc trước-phải') : s.goal}</p></div>${Update.button()}</div>${note ? '' :
     `<div class="stats">${[-1, 0, 1, 2].map(i => `<button data-filter="${i}" aria-pressed="${filter === i}"><b>${n(i)}</b><span>${i < 0 ? 'Tất cả' : `<i class="dot s${i}"></i>${ST[i]}`}</span></button>`).join('')}</div>`}${k === 'f2l' ? `<div class="dirs" role="group" aria-label="Lọc theo hướng mặt trắng">${DIRS.map(([d, l]) => `<button data-dir="${d}" aria-pressed="${dir === d}">${d ? dirIcon(d) : ''}<b>${l.replace('Trắng hướng ', '<em>Trắng </em><u>hướng </u>')}</b><span>${all.filter(c => okStat(c) && (!d || dirOf(c) === d)).length}</span></button>`).join('')}</div>` : ''}${body || '<p class="none">Chưa có trường hợp nào ở mục này.</p>'}</div>`;
   const v = $('.list'); v.scrollTop = scrolls[k] || 0;
   v.addEventListener('scroll', () => scrolls[k] = v.scrollTop);
@@ -262,7 +268,7 @@ function reseat() {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.go) location.hash = d.go;
+  if (d.go) { if (d.at) { side = d.at; store.set('side', side); } location.hash = d.go; }
   else if (d.filter) { filter = +d.filter; scrolls[page] = 0; listView(page); }
   else if ('dir' in d) { dir = dir === d.dir ? '' : d.dir; scrolls[page] = Math.min($('.list').scrollTop, pinAt()); listView(page); $('.list').classList.add('still'); }
   else if (d.act && P) act[d.act](b);
@@ -287,6 +293,7 @@ addEventListener('keydown', e => {
   if (e.key === ' ' && e.target.closest?.('button:focus-visible')) return;
   e.preventDefault(); act[f]();
 });
+Update.init({ $, I, ic, closePop });
 Timer.init({ $, phone, store, show, I, closePop, drawNav: () => page === 'timer' && drawNav('timer') });
 addEventListener('hashchange', route); route();
 }

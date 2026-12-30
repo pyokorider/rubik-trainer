@@ -131,13 +131,13 @@ const Timer = (() => {
   }, true);
   addEventListener('click', e => { if (eat && performance.now() - eat < 1500) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true);
   addEventListener('keydown', e => {
-    if (!root || X.$('#solve').open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!root || document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (st === 'run') { e.preventDefault(); if (!e.repeat) stop(); return; }
     if (e.key === 'Escape' && insT) { insT = 0; clearTimeout(arm); st = 'idle'; idle(); return; }
     if (e.key !== ' ' || e.target.closest?.('button:focus-visible')) return;
     e.preventDefault(); if (!e.repeat) press();
   });
-  addEventListener('keyup', e => { if (!root || X.$('#solve').open) return; if (e.key === ' ' || lock) { if (e.key === ' ') e.preventDefault(); release(); } });
+  addEventListener('keyup', e => { if (!root || document.querySelector('dialog[open]')) return; if (e.key === ' ' || lock) { if (e.key === ' ') e.preventDefault(); release(); } });
   return {
     view, leave,
     init(x) {
